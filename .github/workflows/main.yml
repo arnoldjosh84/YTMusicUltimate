@@ -55,22 +55,22 @@ jobs:
           fi
 
       - name: Install Dependencies
-        run: brew install make ldid
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential fakeroot perl dpkg-dev git curl unzip clang lld
+          curl -L https://github.com -o /tmp/ldid
+          chmod +x /tmp/ldid
+          sudo mv /tmp/ldid /usr/local/bin/ldid
 
       - name: Set PATH environment variables
         run: |
-          echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
           echo "THEOS=${{ github.workspace }}/theos" >> $GITHUB_ENV
 
       - name: Cache Theos
         id: theos
         uses: actions/cache@v5.0.3
         env:
-          cache-name: theos_cache_344ee59
-        with:
-          path: theos/
-          key: ${{ env.cache-name }}
-          restore-keys: ${{ env.cache-name }}
+          cache-name: theos_cache_linux_344ee59
 
       - name: Setup Theos
         if: steps.theos.outputs.cache-hit != 'true'
